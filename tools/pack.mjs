@@ -15,7 +15,7 @@ for (const dir of ['assets','assets/world']) {
 const html = read('index.html')
   .replaceAll('assets/icon.png', data('assets/icon.png'))
   .replace('<body>', () => '<body>\n<script>window.ASSETS=' + JSON.stringify(files) + '</script>')
-  .replace(/<script src="([a-z]+\.js)"><\/script>/g, (_, name) => '<script>\n' + read(name) + '\n</script>')
+  .replace(/<script src="([a-z]+\.js)(?:\?v=\d+)?"><\/script>/g, (_, name) => '<script>\n' + read(name) + '\n</script>')
 mkdirSync('dist', {recursive:true})
 writeFileSync('dist/不上班.html',html)
 console.log('dist/不上班.html')

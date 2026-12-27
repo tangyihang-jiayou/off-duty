@@ -65,12 +65,10 @@
   }
 
   function load() {
-    return ready ||= Promise.all(['blue', 'dusk', 'cosmos', 'city'].map(async key => {
+    return ready ||= Promise.all(['blue', 'city', 'dusk', 'cosmos'].map(async key => {
       const path = 'assets/world/' + key + '.webp';
-      const image = new Image();
-      image.src = globalThis.ASSETS?.[path] || path;
       try {
-        await image.decode();
+        const image = await bitmapFor(path);
         plates[key] = key === 'cosmos' ? orbit(image) : image;
         if (key === 'city') plates.sunlit = duskCity(image);
       } catch (err) {

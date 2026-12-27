@@ -65,7 +65,8 @@ function marker(str,x,y,size,color=white,ol=ink){
 }
 function cat(id,x,y,b,rot=0){
   start(x,y,rot)
-  c.drawImage(img.cat,(id%3)*512,Math.floor(id/3)*512,512,512,-b*.5,-b*.5,b,b)
+  const cell=img.cat.naturalWidth/3
+  c.drawImage(img.cat,(id%3)*cell,Math.floor(id/3)*cell,cell,cell,-b*.5,-b*.5,b,b)
   end()
 }
 function spark(x,y,r,angle=0,col=white,stroke){
@@ -179,7 +180,7 @@ function topRow(){
 }
 function cover(){
   const wide=!port
-  const art=wide?img.land:img.port
+  const art=(wide?img.land:img.port)||img[coverKey]
   // Below laptop aspect ratios the title gets a little more sky to itself.
   const b=wide?max(w,1.36*h):max(w,.547*h)
   const a=wide?max(h,w*.49):max(h,w*1.33)
@@ -540,7 +541,11 @@ function incoming(f){
   box(-144,-184,288,284,18,ink)
   c.save();c.clip()
   const size=294+recoil*210
-  c.drawImage(img.boss,-size/2,-42-size/2,size,size)
+  if(img.boss)c.drawImage(img.boss,-size/2,-42-size/2,size,size)
+  else {
+    box(-144,-184,288,284,18,'#ffc634')
+    Props.draw(c,'boss',0,98,356,t)
+  }
   end()
   const msg=['“ 在吗？开个小会 ”','“ 就耽误你两分钟 ”','“ 方便开电脑吗？ ”','“ 你那边有网吧？ ”']
   start(0,80,-.048)
@@ -914,19 +919,11 @@ function bind(){
   $('#copyLink').onclick=copyLink
 }
 async function load(){
-  const loadArt=async([key,url])=>{
-    const path='assets/'+url
-    const bitmap=new Image();bitmap.src=globalThis.ASSETS?.[path]||path
-    try { await bitmap.decode() }
-    catch {
-      await new Promise(r=>setTimeout(r,300))
-      bitmap.src=globalThis.ASSETS?.[path]||path+'?retry'
-      await bitmap.decode()
-    }
-    img[key]=bitmap
-  }
-  await Promise.all(Object.entries(assets).map(loadArt))
-  await Promise.all([Props.load(),Scenery.load()])
+  const loadArt=async key=>{img[key]=await bitmapFor('assets/'+assets[key])}
+  await Promise.all([loadArt(coverKey),loadArt('logo'),loadArt('cat'),Props.load()])
+  const extras=Promise.all([Scenery.load(),loadArt('boss'),loadArt(coverKey==='port'?'land':'port')])
+  if(globalThis.ASSETS)await extras
+  else extras.catch(()=>{}) // Local fallback art is used while nonessential files are unavailable.
   SFX.mute(!stat.sound)
   resize();bind();render();$('#boot').hidden=true
   let last=performance.now(),carry=0
