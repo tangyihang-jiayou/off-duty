@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#039ff8">
+<meta name="description" content="坐上办公椅，按住蓄力，撞破玻璃！看准时机砸翻早会，连击三次带薪发疯。你能飞出 996 米吗？">
+<meta property="og:title" content="不上班！｜工位弹射计划">
+<meta property="og:description" content="我的工位会飞。你能逃出 996 米吗？">
+<meta property="og:image" content="https://tangyihang-jiayou.github.io/off-duty/assets/card.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<title>不上班！｜工位弹射计划</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#039ff8;color:#fff;font-family:system-ui,"PingFang SC",sans-serif;overscroll-behavior:none}
+#screen{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;width:100%;height:100%;inset:0}
+#buttons button{position:absolute;appearance:none;border:0;background:none;margin:0;padding:0;cursor:pointer;outline-offset:4px;border-radius:13px;touch-action:none}
+#buttons button:focus-visible{outline:4px dashed #fff}
+#buttons button:hover{background:#ffffed15}
+#boot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:radial-gradient(ellipse,#51d8ff,#007def);font-weight:900;font-size:19px}
+#boot i{width:144px;height:12px;background:#133367;border:2px solid white;border-radius:10px;overflow:hidden}
+#boot i:before{content:"";display:block;width:70%;height:100%;background:#ffe33c;animation:load .72s infinite alternate}
+@keyframes load{from{transform:translateX(-50%)}to{transform:translateX(100%)}}
+#poster{background:#090d28df;position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overscroll-behavior:none}
+[hidden]{display:none!important}
+#poster img{display:block;max-width:90vw;max-height:72vh;border-radius:12px}
+#poster span{font-size:14px;font-weight:600}
+#poster button,#poster a{display:inline-block;border-radius:100px;background:#ffdb34;color:#161531;border:2px solid #161531;padding:10px 13px;margin:0 4px;text-decoration:none;font:bold 14px system-ui;cursor:pointer}
+#poster button{background:#fff}
+#safe{pointer-events:none;position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom)}
+</style>
+</head>
+<body>
+<main id="screen">
+<canvas id="game" aria-label="不上班！按住屏幕或空格蓄力，松开起飞。看见砸字时再点一下。连续三次命中进入发疯模式。"></canvas>
+<div id="buttons"></div><div id="safe"></div>
+<div id="boot"><span>正在给工位装弹簧…</span><i></i></div>
+</main>
+<aside id="poster" role="dialog" aria-modal="true" aria-label="晒出离职证明" hidden>
+<img alt="本局离职证明和挑战二维码">
+<span>长按保存图片，朋友扫码即可挑战你的成绩</span>
+<div><button id="close">返回</button><a download="不上班-离职证明.png" id="download">保存图片</a><button id="copyLink">复制链接</button></div>
+</aside>
+<script src="flight.js"></script>
+<script src="sound.js"></script>
+<script src="scenery.js"></script>
+<script src="props.js"></script>
+<script src="qrcode.js"></script>
+<script src="replay.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
