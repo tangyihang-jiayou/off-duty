@@ -13,6 +13,7 @@ for (const dir of ['assets','assets/world']) {
   }
 }
 const html = read('index.html')
+  .replace('<script async src="previews.js"></script>', '')
   .replaceAll('assets/icon.png', data('assets/icon.png'))
   .replace('<body>', () => '<body>\n<script>window.ASSETS=' + JSON.stringify(files) + '</script>')
   .replace(/<script src="([a-z]+\.js)(?:\?v=\d+)?"><\/script>/g, (_, name) => '<script>\n' + read(name) + '\n</script>')

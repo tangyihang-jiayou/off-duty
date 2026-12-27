@@ -48,7 +48,7 @@ function bitmapFor(path, priority='auto') {
       pic.src=local || (attempt ? path+'?retry='+attempt : path)
       const timer=local?0:setTimeout(()=>{
         pic.removeAttribute('src')
-      },[5400,9500,15000][attempt])
+      },(priority==='high'?[5400,9500,15000]:[11000,15000,25000])[attempt])
       pic.decode().then(()=>{clearTimeout(timer);resolve(pic)},err=>{
         clearTimeout(timer)
         if(local || attempt===2)reject(err)
@@ -60,6 +60,23 @@ function bitmapFor(path, priority='auto') {
   bitmaps.set(path,pending)
   pending.catch(()=>bitmaps.delete(path))
   return pending
+}
+async function progressiveImage(path, paint) {
+  let complete=false
+  async function preview(){
+    if(complete||!window.PREVIEWS?.[path])return
+    const low=new Image()
+    low.src=window.PREVIEWS[path]
+    try { await low.decode() } catch { return }
+    if(!complete)paint(low)
+  }
+  if(!window.ASSETS){
+    if(window.PREVIEWS)preview()
+    else window.addEventListener('previewsready',preview,{once:true})
+  }
+  const full=await bitmapFor(path)
+  complete=true
+  paint(full)
 }
 const coverKey=innerWidth/innerHeight<1.04?'port':'land'
 for(const name of ['logo',coverKey==='port'?'portrait':'burst','cat'])bitmapFor('assets/'+name+'.webp','high')
@@ -76,10 +93,11 @@ for(const name of ['logo',coverKey==='port'?'portrait':'burst','cat'])bitmapFor(
 </aside>
 <script src="flight.js"></script>
 <script src="sound.js"></script>
-<script src="scenery.js?v=101"></script>
+<script src="scenery.js?v=102"></script>
 <script src="props.js"></script>
 <script src="qrcode.js"></script>
 <script src="replay.js"></script>
-<script src="game.js?v=101"></script>
+<script async src="previews.js"></script>
+<script src="game.js?v=102"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ const ease=t=>1-Math.pow(1-clamp(t),3), rand=(a,b)=>a+Math.random()*(b-a)
 const ink='#10112b', gold='#ffe036', red='#ff353b', milk='#fffbed', white='#fff'
 const sans='"PingFang SC","Microsoft YaHei",system-ui,sans-serif', nums='"Arial Black","Avenir Next",Arial,sans-serif'
 const img={}, hits=new Map(), site='https://tangyihang-jiayou.github.io/off-duty/'
+const looseFiles=location.protocol==='file:' && !globalThis.ASSETS
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 const assets={logo:'logo.webp',land:'burst.webp',port:'portrait.webp',cat:'cat.webp',boss:'boss.webp',}
 const beat=Number(new URL(location.href).searchParams.get('beat'))
@@ -173,7 +174,7 @@ function topRow(){
     text(stat.best+' m',rh*.67,1,min(rh*.95,(rw*2-rh*2.3)/(.6*digits+1.2)),white,'',0,'center',nums)
     end()
     action('stats','我的战绩与尾焰',margin+bw/2,y,bw,max(42,r*2))
-    if(Replay.supported)wheel('record','录制下一局游戏','record',w-margin-5*r-26*k,y,r,record?'#ff5d59':milk)
+    if(Replay.supported&&!looseFiles)wheel('record','录制下一局游戏','record',w-margin-5*r-26*k,y,r,record?'#ff5d59':milk)
     wheel('help','玩法说明','help',w-margin-r,y,r)
   }else wheel('pause','暂停游戏','pause',w-margin-r,y,r)
   wheel('sound','切换声音',stat.sound?'sound':'muted',w-margin-r*3-13*k,y,r)
@@ -668,7 +669,7 @@ function paper(b,a,header){
   end()
   text(header,0,-a/2+31,24,ink,ink,1)
 }
-function report(){
+function report(safe=false){
   const f=flight
   let [rank,line]=f.hits?ranks(f.meters):['试用期逃兵','一次没砸中！看到「砸」时点一下。']
   if(f.rejects>0)line='挂了老板 '+f.rejects+' 次电话，宇宙终于安静了。'
@@ -677,7 +678,9 @@ function report(){
   start(-99,-66,-.066)
   box(-47,-48,94,97,3,'#78d9ff',ink,2.5)
   c.save();c.clip()
-  cat(f.meters>=996?3:f.meters>=500?2:4,-1,11,112);end();end()
+  if(safe)Props.draw(c,'coin',0,41,82,0)
+  else cat(f.meters>=996?3:f.meters>=500?2:4,-1,11,112)
+  end();end()
   text('员工  /  大橘',-35,-93,14,'#555468','',0,'left')
   text(rank,-35,-63,23,ink,ink,.8,'left')
   text('从工位弹射出',-35,-30,14,'#555468','',0,'left')
@@ -719,13 +722,31 @@ function result(){
 function showPoster(){
   const buffer=document.createElement('canvas')
   buffer.width=1080;buffer.height=1600
-  const original=c;c=buffer.getContext('2d');c.scale(2.5,2.5)
-  c.drawImage(img.port,0,0,432,768)
+  const original=c
+  try{
+    c=buffer.getContext('2d')
+    c.scale(2.5,2.5)
+    renderPoster()
+  }finally{
+    c=original
+  }
+  const url=buffer.toDataURL('image/png')
+  $('#poster img').src=url;$('#download').href=url
+  $('#copyLink').textContent='复制链接'
+  $('#poster').hidden=false;screen.inert=true;$('#close').focus()
+}
+function renderPoster(){
+  // Some browsers isolate adjacent files under file://. Keep the development
+  // copy exportable, even there. Published and packed games use the full art.
+  if(looseFiles)box(0,0,432,640,0,'#0ba7f9')
+  else if(img.port)c.drawImage(img.port,0,0,432,768)
+  else c.drawImage(img.land,-36,0,1138,640)
   box(0,0,432,640,0,'#0598f53b')
   start(208,72,-.078)
-  c.drawImage(img.logo,-137,-57,274,114)
+  if(looseFiles)loud('不上班！',0,0,57,gold)
+  else c.drawImage(img.logo,-137,-57,274,114)
   end()
-  start(216,316,-.035,1.06);report();end()
+  start(216,316,-.035,1.06);report(looseFiles);end()
   start(216,572,-.024)
   box(-191,-48,382,96,12,ink,ink,3)
   text('能飞得比我远吗？',-166,-14,22,gold,gold,.7,'left')
@@ -738,11 +759,6 @@ function showPoster(){
     if(qr.isDark(i,j))box(97+(j+4)*sq,-42.5+(i+4)*sq,sq+.15,sq+.15,0,ink)
   }
   end()
-  c=original
-  const url=buffer.toDataURL('image/png')
-  $('#poster img').src=url;$('#download').href=url
-  $('#copyLink').textContent='复制链接'
-  $('#poster').hidden=false;screen.inert=true;$('#close').focus()
 }
 async function copyLink(){
   const node=$('#copyLink')
@@ -919,7 +935,7 @@ function bind(){
   $('#copyLink').onclick=copyLink
 }
 async function load(){
-  const loadArt=async key=>{img[key]=await bitmapFor('assets/'+assets[key])}
+  const loadArt=key=>progressiveImage('assets/'+assets[key],bitmap=>{img[key]=bitmap})
   await Promise.all([loadArt(coverKey),loadArt('logo'),loadArt('cat'),Props.load()])
   const extras=Promise.all([Scenery.load(),loadArt('boss'),loadArt(coverKey==='port'?'land':'port')])
   if(globalThis.ASSETS)await extras

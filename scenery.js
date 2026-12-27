@@ -11,7 +11,7 @@
   // make a second copy of the ringed planet next to the first.
   function orbit(source) {
     const layer = document.createElement('canvas');
-    const pad = 66;
+    const pad = Math.round(66 * source.width / 1983);
     const w = layer.width = source.width - pad, h = layer.height = source.height;
     const ctx = layer.getContext('2d');
     ctx.drawImage(source, w, 0, pad, h, 0, 0, pad, h);
@@ -28,9 +28,10 @@
     // player still sees a single planet even on an ultrawide display.
     const limb = plates.earth = document.createElement('canvas');
     limb.width = source.width;
-    limb.height = source.height - 558;
+    const horizon = Math.round(558 * source.height / 793);
+    limb.height = source.height - horizon;
     const e = limb.getContext('2d');
-    e.drawImage(source, 0, -558);
+    e.drawImage(source, 0, -horizon);
     e.globalCompositeOperation = 'destination-in';
     const haze = e.createLinearGradient(0, 0, 0, 31);
     haze.addColorStop(0, '#fff0');
@@ -68,9 +69,10 @@
     return ready ||= Promise.all(['blue', 'city', 'dusk', 'cosmos'].map(async key => {
       const path = 'assets/world/' + key + '.webp';
       try {
-        const image = await bitmapFor(path);
-        plates[key] = key === 'cosmos' ? orbit(image) : image;
-        if (key === 'city') plates.sunlit = duskCity(image);
+        await progressiveImage(path, image => {
+          plates[key] = key === 'cosmos' ? orbit(image) : image;
+          if (key === 'city') plates.sunlit = duskCity(image);
+        });
       } catch (err) {
         console.warn('Could not load the skyline layer', path, err);
       }
